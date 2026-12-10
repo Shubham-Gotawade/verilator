@@ -144,6 +144,7 @@ public:
     // METHODS
     // Move the handle, leaving a null handle
     auto& operator=(VlCoroutineHandle&& moved) {
+        if (VL_UNLIKELY(m_coro)) destroy();
         m_coro = std::exchange(moved.m_coro, nullptr);
         m_process = std::exchange(moved.m_process, nullptr);
         m_reactivep = moved.m_reactivep;

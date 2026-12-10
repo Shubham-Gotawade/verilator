@@ -58,12 +58,14 @@ void resumeAborted() VL_MT_UNSAFE_ONE {
 thread_local VlDelayScheduler* VlCoroutineHandle::t_reactivep = nullptr;
 
 void VlCoroutineHandle::destroy() {
+    if (!m_coro) return;
     // Usually these coroutines should get resumed; we only need to clean up if we destroy a
     // model with some coroutines suspended
     if (m_process && m_process->state() != VlProcess::KILLED && !m_coro.promise().m_forever) {
         m_process->state(VlProcess::FINISHED);
     }
-    m_coro.destroy();
+    if (!m_coro.done()) m_coro.destroy();
+    m_coro = nullptr;
 #if VM_DPI
     VerilatedDpiCall::resumeAborted();
 #endif
